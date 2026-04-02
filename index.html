@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>미니 타겟 게임</title>
+    <style>
+        /* CSS를 여기에 합쳤습니다 */
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f0f2f5; font-family: sans-serif; }
+        .game-container { text-align: center; }
+        .status-bar { font-size: 1.2rem; margin-bottom: 10px; display: flex; justify-content: space-around; font-weight: bold; }
+        #game-board { position: relative; width: 500px; height: 400px; background-color: white; border: 3px solid #333; border-radius: 10px; overflow: hidden; cursor: crosshair; }
+        .target { position: absolute; width: 40px; height: 40px; background-color: #ff4757; border-radius: 50%; cursor: pointer; }
+        #start-btn { margin-top: 150px; padding: 15px 30px; font-size: 1.5rem; background-color: #2ed573; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>미니 타겟 게임</h1>
+        <div class="status-bar">
+            <span>남은 시간: <span id="time-left">30</span>초</span>
+            <span>점수: <span id="score">0</span>점</span>
+        </div>
+        <div id="game-board">
+            <button id="start-btn">게임 시작!</button>
+        </div>
+    </div>
+
+    <script>
+        // 자바스크립트를 여기에 합쳤습니다
+        let score = 0;
+        let timeLeft = 30;
+        let timerInterval;
+
+        const gameBoard = document.getElementById('game-board');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time-left');
+        const startBtn = document.getElementById('start-btn');
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            scoreDisplay.innerText = score;
+            timeDisplay.innerText = timeLeft;
+            startBtn.style.display = 'none';
+            createTarget();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timeDisplay.innerText = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        function createTarget() {
+            const oldTarget = document.querySelector('.target');
+            if (oldTarget) oldTarget.remove();
+            const target = document.createElement('div');
+            target.classList.add('target');
+            const maxX = gameBoard.clientWidth - 40;
+            const maxY = gameBoard.clientHeight - 40;
+            target.style.left = Math.floor(Math.random() * maxX) + 'px';
+            target.style.top = Math.floor(Math.random() * maxY) + 'px';
+            target.addEventListener('mousedown', () => {
+                score++;
+                scoreDisplay.innerText = score;
+                createTarget();
+            });
+            gameBoard.appendChild(target);
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            const oldTarget = document.querySelector('.target');
+            if (oldTarget) oldTarget.remove();
+            alert(`게임 종료! 최종 점수: ${score}점`);
+            startBtn.style.display = 'block';
+        }
+
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
